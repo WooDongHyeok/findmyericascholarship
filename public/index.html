@@ -57,29 +57,32 @@
   .grid{
     display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px;
   }
-  .field{position:relative}
+  .field{position:relative; min-width:0}
   .field label{
-    display:flex; align-items:center; gap:5px; flex-wrap:wrap;
-    font-size:13px; font-weight:700; letter-spacing:0.3px;
+    display:flex; align-items:center; gap:4px;
+    flex-wrap:nowrap; white-space:nowrap;
+    height:20px;
+    font-size:12.5px; font-weight:700; letter-spacing:-0.2px;
     color:#A0A3AA; margin-bottom:8px;
   }
   .field label .req{color:var(--blue)}
   .sub-hint{
-    font-size:11px; font-weight:600; color:#60A5FA;
-    background:rgba(26,70,240,0.14); padding:1px 6px; border-radius:4px;
+    font-size:10.5px; font-weight:600; color:#60A5FA;
+    background:rgba(26,70,240,0.14); padding:1px 5px; border-radius:4px;
+    flex-shrink:0;
   }
 
   .tooltip-wrap{
-    position:relative; display:inline-flex; align-items:center; cursor:help;
+    position:relative; display:inline-flex; align-items:center; cursor:help; flex-shrink:0;
   }
   .tooltip-icon{
     display:inline-flex; align-items:center; justify-content:center;
-    width:18px; height:18px; border-radius:50%;
+    width:17px; height:17px; border-radius:50%;
     background:#262930; border:1px solid #454954;
-    color:#93C5FD; font-size:11.5px; font-weight:800;
+    color:#93C5FD; font-size:11px; font-weight:800;
   }
   .tooltip-box{
-    visibility:hidden; opacity:0; position:absolute; bottom:135%; right:0;
+    visibility:hidden; opacity:0; position:absolute; bottom:140%; right:0;
     width:max-content; max-width:270px;
     padding:9px 12px; background:#22242A; color:#F3F4F6;
     border:1px solid #3A3D45; border-radius:6px;
@@ -716,7 +719,6 @@ function unwrapExternalResponse(rawText) {
   }
   if (current) items.push(current);
 
-  // 번호 매기기 카드 양식이 아닌 일반 답변(중복 여부 질문 응답 등)인 경우 freeText로 보존
   const freeText = items.length === 0 ? 내용 : "";
   return { items, freeText };
 }
@@ -931,7 +933,6 @@ async function askScholarship() {
     extraText
   });
 
-  // ⑥번 칸에 외부 공고문이나 중복 수혜 질문이 입력된 경우 백엔드 LLM 호출
   const isExternalOrQuestion =
     extraText.length > 80 ||
     /\?|중복|수혜\s*중|가능한가요|되나요|지원자격|장학금액|제출\s*서류|신청\s*방법|접수|원|만원|장학금|선발|지급/.test(extraText);
