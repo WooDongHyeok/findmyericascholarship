@@ -75,7 +75,7 @@
   }
   .tooltip-box{
     visibility:hidden; opacity:0; position:absolute; bottom:135%; right:0;
-    width:max-content; max-width:280px;
+    width:max-content; max-width:260px;
     padding:9px 12px; background:#22242A; color:#F3F4F6;
     border:1px solid #3A3D45; border-radius:6px;
     font-size:12px; font-weight:500; line-height:1.5; white-space:normal;
@@ -259,6 +259,7 @@
     .wrap{padding:40px 16px 64px}
     .left-pane, .right-pane{padding:20px}
     .grid{grid-template-columns:1fr}
+    .tooltip-box{right:auto; left:0; max-width:230px}
   }
 </style>
 </head>
@@ -461,7 +462,18 @@ $("gpa").addEventListener("input", () => { clearErrors(); markStale(); });
 $("extra").addEventListener("input", markStale);
 document.querySelectorAll(".opt-chk").forEach(el => el.addEventListener("change", markStale));
 
-// 100% 결정론적 교내 12종 장학금 판별 엔진 (오판/누락 0%)
+// 부정어("아니", "아님", "제외", "탈락", "불합격", "미해당")가 붙은 키워드는 제외
+function hasPositiveKeyword(text, regex) {
+  const clauses = text.split(/[.,;!?\n]/);
+  for (const clause of clauses) {
+    if (regex.test(clause) && !/아니|아님|제외|탈락|불합격|미해당|없음|없다/.test(clause)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// 100% 결정론적 교내 12종 장학금 판별 엔진
 function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman, isInactive, hasContest, hasExchange, hasVeteran, hasSibling, extraText }) {
   if (isInactive) return [];
   const results = [];
@@ -515,7 +527,7 @@ function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman,
   }
 
   // 5. ERICA 응원한대장학
-  if (hasContest || hasExchange || /IC-?PBL|TOPIK|토픽|공모전|경진대회|자격증|교환유학|취업|창업/i.test(extra)) {
+  if (hasContest || hasExchange || hasPositiveKeyword(extra, /IC-?PBL|TOPIK|토픽|공모전|경진대회|자격증|교환유학|취업|창업/i)) {
     results.push({
       name: "ERICA 응원한대장학",
       amount: "분야별·소득구간별·마일리지별 차등 지급",
@@ -526,7 +538,7 @@ function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman,
   }
 
   // 6. 보훈장학금
-  if ((hasVeteran || /보훈|국가유공자|교육지원대상자/.test(extra)) && (isFreshman || gpa >= 1.88)) {
+  if ((hasVeteran || hasPositiveKeyword(extra, /보훈|국가유공자|교육지원대상자/)) && (isFreshman || gpa >= 1.88)) {
     results.push({
       name: "보훈장학금",
       amount: "등록금 100% 감면",
@@ -537,7 +549,7 @@ function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman,
   }
 
   // 7. 한양형제자매장학금
-  if (isFreshman && (hasSibling || /형제|자매/.test(extra))) {
+  if (isFreshman && (hasSibling || hasPositiveKeyword(extra, /형제|자매/))) {
     results.push({
       name: "한양형제자매장학금",
       amount: "등록금(입학금 제외) 50% 감면 (입학 학년도 1학기 1회만 지급)",
@@ -548,7 +560,7 @@ function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman,
   }
 
   // 8. 북한이탈주민(새터민)장학금
-  if (/새터민|북한이탈주민|탈북/.test(extra) && (isFreshman || gpa >= 1.88)) {
+  if (hasPositiveKeyword(extra, /새터민|북한이탈주민|탈북/) && (isFreshman || gpa >= 1.88)) {
     results.push({
       name: "북한이탈주민(새터민)장학금",
       amount: "등록금 100% 감면 + 매월 20만원 생활장학금",
@@ -559,7 +571,7 @@ function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman,
   }
 
   // 9. 특기자장학금
-  if (/특기자/.test(extra)) {
+  if (hasPositiveKeyword(extra, /특기자/)) {
     results.push({
       name: "특기자장학금",
       amount: "등록금 100% 또는 부분 감면",
@@ -570,7 +582,7 @@ function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman,
   }
 
   // 10. 기여장학금
-  if (/기여/.test(extra)) {
+  if (hasPositiveKeyword(extra, /기여/)) {
     results.push({
       name: "기여장학금",
       amount: "등록금 30%~100% 감면",
@@ -581,7 +593,7 @@ function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman,
   }
 
   // 11. 고시반 장학금
-  if (/고시반|고시\s*1차/.test(extra)) {
+  if (hasPositiveKeyword(extra, /고시반|고시\s*1차/)) {
     results.push({
       name: "고시반 장학금",
       amount: "등록금 50% 감면",
@@ -592,7 +604,7 @@ function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman,
   }
 
   // 12. 학군단 장학금
-  if (/학군단|ROTC/i.test(extra)) {
+  if (hasPositiveKeyword(extra, /학군단|ROTC/i)) {
     results.push({
       name: "학군단 장학금",
       amount: "100만원 감면",
@@ -603,6 +615,14 @@ function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman,
   }
 
   return results;
+}
+
+function normalizeNameForDup(name) {
+  return String(name || "")
+    .replace(/\([^)]*\)/g, "")
+    .replace(/장학금|장학/g, "")
+    .replace(/\s+/g, "")
+    .trim();
 }
 
 function unwrapExternalResponse(rawText) {
@@ -640,7 +660,8 @@ function unwrapExternalResponse(rawText) {
     .replace(/["'}\s]+$/, "")
     .trim();
 
-  if (!내용 || 내용.indexOf("해당 없음") !== -1 || 내용.indexOf("없습니다") !== -1) {
+  // 본문 항목("제출서류는 없습니다")이 아니라 전체 응답 자체가 해당 없음인 경우만 필터링
+  if (!내용 || /^(?:해당\s*없음|없습니다|지원\s*가능한\s*장학금이\s*없습니다)[.!?\s]*$/.test(내용)) {
     return [];
   }
 
@@ -660,7 +681,11 @@ function unwrapExternalResponse(rawText) {
     if (/^\d+\.\s/.test(line)) {
       if (current) items.push(current);
       const titleText = line.replace(/^\d+\.\s*/, "").trim();
-      current = { name: titleText, amount: "", method: "", docs: "", note: "", extraRows: [] };
+      if (/해당\s*없음|없습니다/.test(titleText)) {
+        current = null;
+      } else {
+        current = { name: titleText, amount: "", method: "", docs: "", note: "", extraRows: [] };
+      }
     } else if (current) {
       const clean = line.replace(/^[-•\*]\s*/, "").trim();
       if (!clean) continue;
@@ -727,6 +752,7 @@ function renderCards(items, isLoading, errorMsg) {
 
   if (errorMsg) {
     $("out").innerHTML =
+      '<div class="stale-badge">조건이 변경되었습니다. 다시 조회하기를 눌러주세요.</div>' +
       '<div class="result-header"><div class="card-tag ask">오류 안내</div></div>' +
       '<div class="scroll-area"><div class="plain-body">' + escapeHtml(errorMsg) + '</div></div>';
     syncPaneHeight();
@@ -877,14 +903,14 @@ async function askScholarship() {
   });
 
   // ⑥번 칸이 비어 있거나, 80자 이하의 단순 특이사항 문장(공고 키워드 미포함)인 경우 즉시 출력
-  const isExternalNotice = extraText.length > 80 || /지원자격|장학금액|제출\s*서류|신청\s*방법|접수|원|만원/.test(extraText);
+  const isExternalNotice = extraText.length > 80 || /지원자격|장학금액|제출\s*서류|신청\s*방법|접수|원|만원|장학금|선발|지급/.test(extraText);
   if (!extraText || !isExternalNotice) {
     renderCards(builtInMatches, false, null);
     hasResult = true;
     return;
   }
 
-  // ⑥번 칸에 외부 공고문이 입력된 경우 백엔드 LLM 호출 후 중복 제거하여 병합
+  // ⑥번 칸에 외부 공고문이 입력된 경우 백엔드 LLM 호출 후 괄호 정규화 기반 중복 제거하여 병합
   if (activeController) activeController.abort();
   activeController = new AbortController();
 
@@ -915,7 +941,8 @@ async function askScholarship() {
 
     const merged = [...builtInMatches];
     for (const ext of externalMatches) {
-      if (!merged.some(b => b.name.replace(/\s+/g, "") === ext.name.replace(/\s+/g, ""))) {
+      const extKey = normalizeNameForDup(ext.name);
+      if (!merged.some(b => normalizeNameForDup(b.name) === extKey)) {
         merged.push(ext);
       }
     }
