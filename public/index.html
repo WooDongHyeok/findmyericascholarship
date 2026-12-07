@@ -876,15 +876,15 @@ async function askScholarship() {
     extraText
   });
 
-  // ⑥번 칸이 비어 있거나, 단순 교내 키워드(새터민/고시반/학군단 등)만 입력된 경우 즉시 출력
-  const isExternalNotice = extraText.length > 25 || /지원자격|장학금액|제출\s*서류|신청\s*방법|접수|원|만원/.test(extraText);
+  // ⑥번 칸이 비어 있거나, 80자 이하의 단순 특이사항 문장(공고 키워드 미포함)인 경우 즉시 출력
+  const isExternalNotice = extraText.length > 80 || /지원자격|장학금액|제출\s*서류|신청\s*방법|접수|원|만원/.test(extraText);
   if (!extraText || !isExternalNotice) {
     renderCards(builtInMatches, false, null);
     hasResult = true;
     return;
   }
 
-  // ⑥번 칸에 실제 외부 공고문(긴 텍스트/공고 양식)이 붙여넣어진 경우에만 백엔드 LLM 호출
+  // ⑥번 칸에 외부 공고문이 입력된 경우 백엔드 LLM 호출 후 중복 제거하여 병합
   if (activeController) activeController.abort();
   activeController = new AbortController();
 
@@ -912,7 +912,15 @@ async function askScholarship() {
     });
     const d = await r.json();
     const externalMatches = unwrapExternalResponse(d.내용 || "");
-    renderCards([...builtInMatches, ...externalMatches], false, null);
+
+    const merged = [...builtInMatches];
+    for (const ext of externalMatches) {
+      if (!merged.some(b => b.name.replace(/\s+/g, "") === ext.name.replace(/\s+/g, ""))) {
+        merged.push(ext);
+      }
+    }
+
+    renderCards(merged, false, null);
     hasResult = true;
   } catch (e) {
     if (e.name !== "AbortError") {
