@@ -676,6 +676,9 @@ function unwrapExternalResponse(rawText) {
     .replace(/["'}\s]+$/, "")
     .trim();
 
+  // 문장 맨 앞에 붙는 영문·LaTeX 찌꺼기 토큰(예: "They ", "mathrm{") 제거
+  내용 = 내용.replace(/^[^가-힣0-9\[]+/, "").trim();
+
   if (!내용 || /^(?:해당\s*없음|없습니다|지원\s*가능한\s*장학금이\s*없습니다)[.!?\s]*$/.test(내용)) {
     return { items: [], freeText: "" };
   }
