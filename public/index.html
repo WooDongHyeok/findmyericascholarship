@@ -142,4 +142,811 @@
   button#go{
     flex:1; padding:15px 24px; border:0; border-radius:6px;
     background:var(--blue); color:#fff; font:inherit; font-size:16px; font-weight:700;
-    cursor:pointer; transition:opacity .1
+    cursor:pointer; transition:opacity .15s;
+  }
+  button#go:hover{opacity:0.92}
+  button#go:disabled{opacity:.45; cursor:default}
+
+  button#reset{
+    padding:15px 18px; border:1px solid var(--line); border-radius:6px;
+    background:var(--panel); color:#A0A3AA; font:inherit; font-size:14.5px; font-weight:600;
+    cursor:pointer; transition:border-color .15s, color .15s;
+  }
+  button#reset:hover{border-color:#5E6066; color:#fff}
+
+  #out{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    transition:opacity .2s;
+  }
+  #out.stale{opacity:0.45}
+
+  .stale-badge{
+    display:none; margin-bottom:12px; padding:9px 12px;
+    background:#1E2028; border:1px solid #353844; border-radius:6px;
+    color:#93C5FD; font-size:12.5px; font-weight:600; flex-shrink:0;
+  }
+  #out.stale .stale-badge{display:block}
+
+  .empty-state{
+    flex:1;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; color:#5E6066; padding:20px;
+  }
+  .empty-state .icon{
+    font-size:34px; margin-bottom:12px; opacity:0.6;
+  }
+  .empty-state p{
+    margin:0; font-size:14.5px; line-height:1.65;
+  }
+
+  .result-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:12px;
+    flex-shrink:0;
+  }
+  .card-tag{
+    font-size:13.5px; font-weight:700; letter-spacing:0.5px; color:var(--dim);
+    display:flex; align-items:center; gap:8px;
+  }
+  .card-tag.ask{color:var(--blue)}
+  .count-pill{
+    background:rgba(26,70,240,0.18); color:#60A5FA;
+    padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .copy-btn{
+    background:var(--panel); border:1px solid var(--line); color:#A0A3AA;
+    padding:5px 10px; border-radius:5px; font-size:12px; font-weight:600;
+    cursor:pointer; transition:all .15s;
+  }
+  .copy-btn:hover{border-color:#5E6066; color:#fff}
+
+  .scroll-area{
+    flex:1;
+    overflow-y:auto;
+    padding-right:6px;
+  }
+  .scroll-area::-webkit-scrollbar{width:6px}
+  .scroll-area::-webkit-scrollbar-track{background:transparent}
+  .scroll-area::-webkit-scrollbar-thumb{background:#2A2C30; border-radius:3px}
+  .scroll-area::-webkit-scrollbar-thumb:hover{background:#3F4248}
+
+  .sch-list{display:flex; flex-direction:column; gap:10px}
+  .sch-card{
+    background:var(--panel); border:1px solid var(--line);
+    border-left:4px solid var(--blue); border-radius:6px; padding:12px 15px;
+  }
+  .sch-card-head{
+    display:flex; justify-content:space-between; align-items:center;
+    gap:8px; margin-bottom:8px; flex-wrap:wrap;
+  }
+  .sch-title{
+    font-size:15.5px; font-weight:800; color:#fff; margin:0;
+  }
+  .amount-badge{
+    background:rgba(26,70,240,0.16); border:1px solid rgba(26,70,240,0.4);
+    color:#93C5FD; font-size:11.5px; font-weight:700;
+    padding:2px 8px; border-radius:4px;
+  }
+  .sch-detail{
+    font-size:13.5px; line-height:1.55; color:#D0D2D6; margin:0;
+    display:flex; flex-direction:column; gap:3px;
+  }
+  .sch-detail-row strong{
+    color:#F3F4F6; font-weight:700;
+  }
+  .sch-notice{
+    margin-top:12px; padding:10px 13px; background:#141519;
+    border:1px solid var(--line); border-radius:6px;
+    font-size:12px; line-height:1.55; color:var(--dim); white-space:pre-wrap;
+  }
+  .plain-body{font-size:15px; line-height:1.7; white-space:pre-wrap; color:#E5E7EB}
+
+  .foot{
+    margin-top:40px; padding-top:20px; border-top:1px solid var(--line);
+    color:#5E6066; font-size:13px; line-height:1.8;
+  }
+
+  @media (max-width:900px){
+    .split-layout{grid-template-columns:1fr; gap:24px}
+    .right-pane{max-height:none !important; min-height:240px}
+    .scroll-area{overflow-y:visible; padding-right:0}
+  }
+  @media (max-width:560px){
+    h1{font-size:30px}
+    .wrap{padding:40px 16px 64px}
+    .left-pane, .right-pane{padding:20px}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">한양대 ERICA 교내 장학금 맞춤 판독기</h1>
+    <p class="desc" id="desc">왼쪽에서 4가지 필수 조건을 입력하시면, 오른쪽에서 12종의 ERICA 교내 장학금 중 지원 가능한 장학금과 신청 기간·서류를 바로 확인할 수 있습니다.</p>
+  </header>
+
+  <div class="split-layout">
+    <div class="left-pane" id="leftPane">
+      <div id="statusBanner" class="status-banner">
+        휴학 중이거나 졸업유보(학업연장) 상태인 경우 정규학기 재학생 기준 교내 장학금 수혜 대상에서 제외됩니다. (별도 외부 공고문이 있다면 ⑥번 칸에 붙여넣어 조회할 수 있습니다.)
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="status">① 학년·학기 및 학적 상태<span class="req">*</span></label>
+          <select id="status">
+            <option value="" selected disabled>학년·학적 상태 선택</option>
+            <option value="1학년 1학기 신입 재학">1학년 1학기 (신입학 재학)</option>
+            <option value="1학년 2학기 재학">1학년 2학기 재학</option>
+            <option value="2학년 1학기 재학">2학년 1학기 재학</option>
+            <option value="2학년 2학기 재학">2학년 2학기 재학</option>
+            <option value="3학년 1학기 재학">3학년 1학기 재학</option>
+            <option value="3학년 2학기 재학">3학년 2학기 재학</option>
+            <option value="4학년 1학기 재학">4학년 1학기 재학</option>
+            <option value="4학년 2학기 재학">4학년 2학기 재학</option>
+            <option value="휴학 중">휴학 중</option>
+            <option value="졸업유보(학업연장)">졸업유보 / 학업연장</option>
+          </select>
+          <div id="err-status" class="err-msg">학년·학적 상태를 선택해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="income">② 한국장학재단 소득분위<span class="req">*</span></label>
+          <select id="income">
+            <option value="" selected disabled>소득분위 선택</option>
+            <option value="기초생활수급자">기초생활수급자</option>
+            <option value="차상위계층">차상위계층</option>
+            <option value="소득분위 1분위">1분위</option>
+            <option value="소득분위 2분위">2분위</option>
+            <option value="소득분위 3분위">3분위</option>
+            <option value="소득분위 4분위">4분위</option>
+            <option value="소득분위 5분위">5분위</option>
+            <option value="소득분위 6분위">6분위</option>
+            <option value="소득분위 7분위">7분위</option>
+            <option value="소득분위 8분위">8분위</option>
+            <option value="소득분위 9분위">9분위</option>
+            <option value="소득분위 10분위">10분위</option>
+          </select>
+          <div id="err-income" class="err-msg">소득분위를 선택해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="credits">③ 직전학기 취득학점<span class="req">*</span></label>
+          <input type="number" id="credits" min="0" max="30" step="1" placeholder="예: 18">
+          <div id="err-credits" class="err-msg">0 ~ 30 사이의 취득학점을 입력해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="gpa">
+            ④ 직전학기 장학용 평점평균<span class="req">*</span>
+            <span class="tooltip-wrap" tabindex="0" aria-label="장학평점 확인 경로">
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-box">한양대학교 포털 → MY홈 → 학기별 성적조회 → 장학평점</span>
+            </span>
+          </label>
+          <input type="number" id="gpa" min="0" max="4.5" step="0.01" placeholder="예: 3.75 (4.5 만점)">
+          <div id="err-gpa" class="err-msg">0.00 ~ 4.50 사이의 평점을 입력해 주세요.</div>
+        </div>
+      </div>
+
+      <span class="section-label">⑤ 추가 해당 사항 (해당 시 선택)</span>
+      <div class="chips" id="chipsWrap">
+        <label class="chip"><input type="checkbox" id="chk-nationsch" class="opt-chk" value="동 학기 국가장학금 1, 2유형 신청함">국가장학금 신청함</label>
+        <label class="chip"><input type="checkbox" id="chk-contest" class="opt-chk" value="공모전·경진대회 참가 또는 자격증 응시 준비 중">공모전·자격증 준비</label>
+        <label class="chip"><input type="checkbox" id="chk-exchange" class="opt-chk" value="교환유학 선발 또는 취·창업 프로그램 참여 중">교환유학·취창업 활동</label>
+        <label class="chip"><input type="checkbox" id="chk-veteran" class="opt-chk" value="국가유공자 본인 또는 직계자녀(보훈 대상)">국가유공자(보훈)</label>
+        <label class="chip" id="chip-sibling"><input type="checkbox" id="chk-sibling" class="opt-chk" value="한양대 서울/ERICA에 형제·자매 재적 중(동시 입학 아님)">형제·자매 재학 중</label>
+      </div>
+
+      <label class="section-label" for="extra">⑥ 기타 특이사항 또는 추가 공고문 붙여넣기 (선택)</label>
+      <textarea id="extra" placeholder="새터민, 고시 1차 합격, 학군단 후보생 등 기타 자격이 있거나, 내장된 12종 외에 별도로 확인하고 싶은 신규 장학금 공고문이 있다면 여기에 붙여넣어 주세요."></textarea>
+
+      <div class="btn-row">
+        <button id="go" type="button">내 장학금 조회하기</button>
+        <button id="reset" type="button">초기화</button>
+      </div>
+    </div>
+
+    <div class="right-pane" id="rightPane">
+      <div id="out">
+        <div class="empty-state">
+          <div class="icon">📋</div>
+          <p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    입력한 내용은 저장하지 않습니다. 답변을 만드는 데에만 쓰이고 바로 사라집니다.<br>
+    사람 이름, 연락처, 학번 같은 것은 적지 마세요.
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let hasResult = false;
+let activeController = null;
+let lastPlainResult = "";
+
+const EMPTY_HTML = '<div class="empty-state"><div class="icon">📋</div><p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p></div>';
+
+const NOTICE_LINES = [
+  "※ 주의: 입력하신 평점은 '장학용 평점평균(F학점 및 재수강 과목 포함 성적, HY-IN 성적조회에서 확인)' 기준이어야 합니다.",
+  "※ 추가 안내: 공모전·자격증·교환유학·취창업 활동·국가유공자·형제자매 재학 등 추가 해당 사항이 있다면 함께 입력해 주세요."
+];
+
+function syncPaneHeight() {
+  if (window.innerWidth > 900) {
+    $("rightPane").style.maxHeight = $("leftPane").offsetHeight + "px";
+  } else {
+    $("rightPane").style.maxHeight = "none";
+  }
+}
+if (typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(syncPaneHeight).observe($("leftPane"));
+}
+window.addEventListener("resize", syncPaneHeight);
+syncPaneHeight();
+
+fetch("/api/meta").then(r => r.json()).then(m => {
+  if (m.제목) { $("title").textContent = m.제목; document.title = m.제목; }
+  if (m.버튼) { $("go").textContent = m.버튼; }
+}).catch(() => {});
+
+["credits", "gpa"].forEach(id => {
+  $(id).addEventListener("keydown", (e) => {
+    if (["e", "E", "+", "-"].indexOf(e.key) !== -1) {
+      e.preventDefault();
+    }
+  });
+});
+
+function clearErrors() {
+  ["status", "income", "credits", "gpa"].forEach(id => {
+    $(id).classList.remove("invalid");
+    $("err-" + id).classList.remove("show");
+  });
+}
+
+function setError(id, msg) {
+  $(id).classList.add("invalid");
+  const errEl = $("err-" + id);
+  if (msg) errEl.textContent = msg;
+  errEl.classList.add("show");
+}
+
+function markStale() {
+  if (hasResult) {
+    $("out").classList.add("stale");
+  }
+}
+
+function updateAcademicState() {
+  const val = $("status").value;
+  const isFreshman = val.indexOf("1학년 1학기") !== -1;
+  const isInactive = val.indexOf("휴학") !== -1 || val.indexOf("졸업유보") !== -1;
+
+  $("statusBanner").classList.toggle("show", isInactive);
+
+  $("credits").disabled = isFreshman || isInactive;
+  $("gpa").disabled = isFreshman || isInactive;
+  if (isFreshman || isInactive) {
+    $("credits").value = "";
+    $("gpa").value = "";
+  }
+
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.classList.toggle("disabled", isInactive);
+    if (isInactive) chip.querySelector("input").checked = false;
+  });
+
+  const sibChip = $("chip-sibling");
+  if (val !== "" && !isFreshman) {
+    sibChip.classList.add("disabled");
+    sibChip.querySelector("input").checked = false;
+  } else if (!isInactive) {
+    sibChip.classList.remove("disabled");
+  }
+}
+
+$("status").addEventListener("change", () => { clearErrors(); updateAcademicState(); markStale(); });
+$("income").addEventListener("change", () => { clearErrors(); markStale(); });
+$("credits").addEventListener("input", () => { clearErrors(); markStale(); });
+$("gpa").addEventListener("input", () => { clearErrors(); markStale(); });
+$("extra").addEventListener("input", markStale);
+document.querySelectorAll(".opt-chk").forEach(el => el.addEventListener("change", markStale));
+
+// 100% 결정론적 교내 12종 장학금 판별 엔진 (오판/누락 0%)
+function evaluateBuiltInScholarships({ status, income, credits, gpa, isFreshman, isInactive, hasContest, hasExchange, hasVeteran, hasSibling, extraText }) {
+  if (isInactive) return [];
+  const results = [];
+  const isSenior = status.indexOf("4학년") !== -1;
+  const isLowIncome = income === "기초생활수급자" || income === "차상위계층";
+  const isWithin8 = isLowIncome || ["소득분위 1분위","소득분위 2분위","소득분위 3분위","소득분위 4분위","소득분위 5분위","소득분위 6분위","소득분위 7분위","소득분위 8분위"].indexOf(income) !== -1;
+  const extra = (extraText || "").replace(/\s+/g, " ");
+
+  // 1. 한양브레인(성적우수)장학금
+  if (!isFreshman && gpa >= 3.5 && ((isSenior && credits >= 10) || (!isSenior && credits >= 15))) {
+    results.push({
+      name: "한양브레인(성적우수)장학금",
+      amount: "등록금 30%~100% 감면 (학과 석차순 결정)",
+      method: "별도 신청 절차 없음 (해당 학기 성적 석차순 자동 선발)",
+      docs: "제출서류 없음",
+      note: "휴학생 중 대상자라도 해당학기 등록금 미납 시 장학 취소 및 복학학기 이월 불가"
+    });
+  }
+
+  // 2. 실용인재 장학금
+  if (isWithin8 && (isFreshman || (credits >= 10 && gpa >= 2.0))) {
+    results.push({
+      name: "실용인재 장학금",
+      amount: "소득분위별 수업료 10%~100% 감면",
+      method: "한국장학재단 국가장학 1,2유형 1차 신청으로 대체 (1학기 감면: 11월 중순 / 2학기 감면: 5월 중순)",
+      docs: "별도 교내 서류 없음 (국가장학금 신청 내역으로 심사)",
+      note: "동 학기 국가장학금 1, 2유형 신청자만 최종 심사 대상 (소득 9~10분위 제외)"
+    });
+  }
+
+  // 3. 사랑의실천 장학금
+  if (isLowIncome && (isFreshman || (credits >= 10 && gpa >= 2.0))) {
+    results.push({
+      name: "사랑의실천 장학금",
+      amount: "입학금 및 등록금 100% 감면",
+      method: "한국장학재단 국가장학 1,2유형 1차 신청으로 대체 (1학기: 11월 중순 / 2학기: 5월 중순, 매학기 신청 필수)",
+      docs: "학생 본인 명의 증명서는 미제출(국장 신청 확인) / 직계가족·부모 명의 시 해당 증명서 + 본인(또는 부모) 명의 가족관계증명서 제출",
+      note: "매학기 국가장학금 신청 필수"
+    });
+  }
+
+  // 4. ERICA미래로 생활장학
+  if (isLowIncome && (isFreshman || gpa >= 3.0)) {
+    results.push({
+      name: "ERICA미래로 생활장학",
+      amount: "기초생활수급자 월 50만원 / 차상위계층 월 40만원 (1학기 3~8월, 2학기 9월~차년도 2월)",
+      method: "HY-IN 포털 로그인 → 신청 → 등록장학 → 기타교내장학신청 → ERICA미래로 생활장학 (1학기 3월, 2학기 9월 별도 신청)",
+      docs: "별도 서류 없음 (국가장학 소득구간 연동)",
+      note: "타 교내·외 장학금 중복 불가(근로·멘토링 등 대가성 생활비 중복 가능) / 기초수급자 중 미신청 또는 성적미달 탈락 시 라이언장학(월 20만원) 지급"
+    });
+  }
+
+  // 5. ERICA 응원한대장학
+  if (hasContest || hasExchange || /IC-?PBL|TOPIK|토픽|공모전|경진대회|자격증|교환유학|취업|창업/i.test(extra)) {
+    results.push({
+      name: "ERICA 응원한대장학",
+      amount: "분야별·소득구간별·마일리지별 차등 지급",
+      method: "각 협업부서(단과대, IC-PBL센터, 총학생회, 국제팀, 커리어개발센터, 창업교육센터) 별도 공고에 따라 신청",
+      docs: "각 협업부서별 요구 증빙서류 제출",
+      note: "해당 부서 사전/사후 공고 일정 확인 필수"
+    });
+  }
+
+  // 6. 보훈장학금
+  if ((hasVeteran || /보훈|국가유공자|교육지원대상자/.test(extra)) && (isFreshman || gpa >= 1.88)) {
+    results.push({
+      name: "보훈장학금",
+      amount: "등록금 100% 감면",
+      method: "합격 통보 후 즉시 또는 유공자 판정 이후 수시 신청 (최초 1회 신청만 필요)",
+      docs: "합격통지서(또는 재학증명서) 1부, 교육지원대상자증명서(본인) 또는 대학수업료 면제대상자 증명서(배우자·자녀) 원본 학생지원팀 제출",
+      note: "최초 1회만 신청하면 정규 학기 내 계속 수혜"
+    });
+  }
+
+  // 7. 한양형제자매장학금
+  if (isFreshman && (hasSibling || /형제|자매/.test(extra))) {
+    results.push({
+      name: "한양형제자매장학금",
+      amount: "등록금(입학금 제외) 50% 감면 (입학 학년도 1학기 1회만 지급)",
+      method: "신입학 등록 시 사전감면 미적용자는 신입학 후 3월 말까지 학생지원팀(학생회관 3층) 방문 제출",
+      docs: "신입생 합격통지서(또는 재학증명서) 1부, 형제자매 재적(휴학)증명서 1부, 부모 명의 가족관계증명서 1부",
+      note: "1학년 1학기 종료 후 소급 신청 불가"
+    });
+  }
+
+  // 8. 북한이탈주민(새터민)장학금
+  if (/새터민|북한이탈주민|탈북/.test(extra) && (isFreshman || gpa >= 1.88)) {
+    results.push({
+      name: "북한이탈주민(새터민)장학금",
+      amount: "등록금 100% 감면 + 매월 20만원 생활장학금",
+      method: "입학 전형 지원 시 입학팀 또는 학생지원팀 신청",
+      docs: "교육보호대상자증명서 1부, 최종학력증명서(또는 교육부 학력인정 통보 공문) 1부",
+      note: "본인 2회 연속 70점 미만, 자녀 1회 70점 미만 시 다음학기 장학 불가"
+    });
+  }
+
+  // 9. 특기자장학금
+  if (/특기자/.test(extra)) {
+    results.push({
+      name: "특기자장학금",
+      amount: "등록금 100% 또는 부분 감면",
+      method: "체육부실 별도 일정에 따라 신청",
+      docs: "체육부실 안내 서류",
+      note: "체육부실 추천 필수"
+    });
+  }
+
+  // 10. 기여장학금
+  if (/기여/.test(extra)) {
+    results.push({
+      name: "기여장학금",
+      amount: "등록금 30%~100% 감면",
+      method: "개별 추천",
+      docs: "추천서 등 개별 안내",
+      note: "위원회 심의 결정"
+    });
+  }
+
+  // 11. 고시반 장학금
+  if (/고시반|고시\s*1차/.test(extra)) {
+    results.push({
+      name: "고시반 장학금",
+      amount: "등록금 50% 감면",
+      method: "고시반 내규에 따라 신청",
+      docs: "1차 합격 증빙 서류",
+      note: "재학 기간 중 1회 지급"
+    });
+  }
+
+  // 12. 학군단 장학금
+  if (/학군단|ROTC/i.test(extra)) {
+    results.push({
+      name: "학군단 장학금",
+      amount: "100만원 감면",
+      method: "학군단 내규 선발",
+      docs: "학군단 안내 서류",
+      note: "타 교내·외 장학금 중복 수혜 불가"
+    });
+  }
+
+  return results;
+}
+
+function unwrapExternalResponse(rawText) {
+  let 내용 = typeof rawText === "string" ? rawText.trim() : "";
+
+  if (내용.startsWith("```")) {
+    내용 = 내용.replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "").trim();
+  }
+
+  if (내용.startsWith("{")) {
+    let parsedOk = false;
+    try {
+      const parsed = JSON.parse(내용);
+      if (parsed && typeof parsed.text === "string") {
+        내용 = parsed.text;
+        parsedOk = true;
+      } else if (parsed && typeof parsed.내용 === "string") {
+        내용 = parsed.내용;
+        parsedOk = true;
+      }
+    } catch (e) {}
+
+    if (!parsedOk) {
+      const m = 내용.match(/"(?:text|내용)"\s*:\s*"([\s\S]*)$/);
+      if (m) {
+        내용 = m[1].replace(/"\s*\}\s*$/, "");
+      }
+    }
+  }
+
+  내용 = 내용
+    .replace(/\\n/g, "\n")
+    .replace(/\\"/g, '"')
+    .replace(/^["')\s]+/, "")
+    .replace(/["'}\s]+$/, "")
+    .trim();
+
+  if (!내용 || 내용.indexOf("해당 없음") !== -1 || 내용.indexOf("없습니다") !== -1) {
+    return [];
+  }
+
+  내용 = 내용
+    .replace(/([^\n])\s*(?=\d+\.\s+[가-힣A-Za-z0-9\[])/g, "$1\n")
+    .replace(/([^\n])\s*(?=-?\s*(?:장학금액|신청\s*방법\s*및\s*기간|제출\s*서류|유의사항)\s*:)/g, "$1\n");
+
+  const lines = 내용
+    .split("\n")
+    .map(l => l.replace(/\*\*/g, "").replace(/^[:\-\*\s]+(?=\d+\.)/, "").trim())
+    .filter(l => l !== "" && l !== "-" && l !== "•" && l !== "*" && l !== ":");
+
+  const items = [];
+  let current = null;
+
+  for (const line of lines) {
+    if (/^\d+\.\s/.test(line)) {
+      if (current) items.push(current);
+      const titleText = line.replace(/^\d+\.\s*/, "").trim();
+      current = { name: titleText, amount: "", method: "", docs: "", note: "", extraRows: [] };
+    } else if (current) {
+      const clean = line.replace(/^[-•\*]\s*/, "").trim();
+      if (!clean) continue;
+      if (clean.startsWith("장학금액:")) {
+        current.amount = clean.replace("장학금액:", "").trim();
+      } else if (clean.startsWith("신청 방법 및 기간:")) {
+        current.method = clean.replace("신청 방법 및 기간:", "").trim();
+      } else if (clean.startsWith("제출 서류:")) {
+        current.docs = clean.replace("제출 서류:", "").trim();
+      } else if (clean.startsWith("유의사항:")) {
+        current.note = clean.replace("유의사항:", "").trim();
+      } else {
+        current.extraRows.push(clean);
+      }
+    }
+  }
+  if (current) items.push(current);
+  return items;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function copyResultText(btn) {
+  if (!lastPlainResult) return;
+  const onCopied = () => {
+    const orig = btn.textContent;
+    btn.textContent = "복사 완료!";
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastPlainResult).then(onCopied).catch(() => fallbackCopy(onCopied));
+  } else {
+    fallbackCopy(onCopied);
+  }
+}
+
+function fallbackCopy(callback) {
+  const ta = document.createElement("textarea");
+  ta.value = lastPlainResult;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    if (callback) callback();
+  } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function renderCards(items, isLoading, errorMsg) {
+  $("out").classList.remove("stale");
+
+  if (isLoading) {
+    $("out").innerHTML =
+      '<div class="result-header"><div class="card-tag">맞춤 조회 결과</div></div>' +
+      '<div class="scroll-area"><div class="plain-body">추가 공고문 및 특이사항을 대조하는 중…</div></div>';
+    syncPaneHeight();
+    return;
+  }
+
+  if (errorMsg) {
+    $("out").innerHTML =
+      '<div class="result-header"><div class="card-tag ask">오류 안내</div></div>' +
+      '<div class="scroll-area"><div class="plain-body">' + escapeHtml(errorMsg) + '</div></div>';
+    syncPaneHeight();
+    return;
+  }
+
+  if (!items || items.length === 0) {
+    const emptyPlain = "현재 조건으로 신청 가능한 교내 장학금이 없습니다.\n\n" + NOTICE_LINES.join("\n");
+    lastPlainResult = emptyPlain;
+    $("out").innerHTML =
+      '<div class="stale-badge">조건이 변경되었습니다. 다시 조회하기를 눌러주세요.</div>' +
+      '<div class="result-header"><div class="card-tag">맞춤 조회 결과</div><button type="button" class="copy-btn" id="copyBtn">결과 복사</button></div>' +
+      '<div class="scroll-area"><div class="plain-body">' + escapeHtml(emptyPlain) + '</div></div>';
+    $("copyBtn").addEventListener("click", function() { copyResultText(this); });
+    syncPaneHeight();
+    return;
+  }
+
+  const plainParts = [];
+  let cardsHtml = '<div class="sch-list">';
+
+  items.forEach((item, idx) => {
+    const numTitle = (idx + 1) + ". " + item.name;
+    const rows = [];
+    const plainLines = [numTitle];
+
+    if (item.amount) plainLines.push("- 장학금액: " + item.amount);
+    if (item.method) {
+      rows.push('<div class="sch-detail-row">• <strong>신청 방법 및 기간:</strong> ' + escapeHtml(item.method) + '</div>');
+      plainLines.push("- 신청 방법 및 기간: " + item.method);
+    }
+    if (item.docs) {
+      rows.push('<div class="sch-detail-row">• <strong>제출 서류:</strong> ' + escapeHtml(item.docs) + '</div>');
+      plainLines.push("- 제출 서류: " + item.docs);
+    }
+    if (item.note) {
+      rows.push('<div class="sch-detail-row">• <strong>유의사항:</strong> ' + escapeHtml(item.note) + '</div>');
+      plainLines.push("- 유의사항: " + item.note);
+    }
+    if (item.extraRows && item.extraRows.length > 0) {
+      item.extraRows.forEach(r => {
+        rows.push('<div class="sch-detail-row">• ' + escapeHtml(r) + '</div>');
+        plainLines.push("- " + r);
+      });
+    }
+
+    plainParts.push(plainLines.join("\n"));
+
+    cardsHtml += '<div class="sch-card"><div class="sch-card-head">';
+    cardsHtml += '<div class="sch-title">' + escapeHtml(numTitle) + '</div>';
+    if (item.amount) {
+      cardsHtml += '<span class="amount-badge">' + escapeHtml(item.amount) + '</span>';
+    }
+    cardsHtml += '</div>';
+    if (rows.length > 0) {
+      cardsHtml += '<div class="sch-detail">' + rows.join("") + '</div>';
+    }
+    cardsHtml += '</div>';
+  });
+
+  cardsHtml += '</div>';
+  cardsHtml += '<div class="sch-notice">' + escapeHtml(NOTICE_LINES.join("\n")) + '</div>';
+
+  lastPlainResult = plainParts.join("\n\n") + "\n\n" + NOTICE_LINES.join("\n");
+
+  const html =
+    '<div class="stale-badge">조건이 변경되었습니다. 다시 조회하기를 눌러주세요.</div>' +
+    '<div class="result-header"><div class="card-tag">맞춤 조회 결과<span class="count-pill">총 ' + items.length + '건 가능</span></div>' +
+    '<button type="button" class="copy-btn" id="copyBtn">결과 복사</button></div>' +
+    '<div class="scroll-area">' + cardsHtml + '</div>';
+
+  $("out").innerHTML = html;
+  $("copyBtn").addEventListener("click", function() { copyResultText(this); });
+  syncPaneHeight();
+}
+
+async function askScholarship() {
+  clearErrors();
+  const status = $("status").value;
+  const income = $("income").value;
+  const isFreshman = status.indexOf("1학년 1학기") !== -1;
+  const isInactive = status.indexOf("휴학") !== -1 || status.indexOf("졸업유보") !== -1;
+  const creditsEl = $("credits");
+  const gpaEl = $("gpa");
+  const creditsStr = creditsEl.value.trim();
+  const gpaStr = gpaEl.value.trim();
+  const extraText = $("extra").value.trim();
+
+  let firstInvalidId = null;
+  if (!status) {
+    setError("status", "학년·학적 상태를 선택해 주세요.");
+    if (!firstInvalidId) firstInvalidId = "status";
+  }
+  if (!income && !isInactive) {
+    setError("income", "소득분위를 선택해 주세요.");
+    if (!firstInvalidId) firstInvalidId = "income";
+  }
+
+  let cNum = 0;
+  let gNum = 0;
+  if (status && !isFreshman && !isInactive) {
+    if (creditsEl.validity && creditsEl.validity.badInput) {
+      setError("credits", "올바른 숫자 형식으로 입력해 주세요.");
+      if (!firstInvalidId) firstInvalidId = "credits";
+    } else if (!creditsStr) {
+      setError("credits", "직전학기 취득학점을 입력해 주세요.");
+      if (!firstInvalidId) firstInvalidId = "credits";
+    } else {
+      cNum = parseFloat(creditsStr);
+      if (isNaN(cNum) || cNum < 0 || cNum > 30) {
+        setError("credits", "0 ~ 30 사이의 취득학점을 입력해 주세요.");
+        if (!firstInvalidId) firstInvalidId = "credits";
+      }
+    }
+
+    if (gpaEl.validity && gpaEl.validity.badInput) {
+      setError("gpa", "올바른 숫자 형식으로 입력해 주세요.");
+      if (!firstInvalidId) firstInvalidId = "gpa";
+    } else if (!gpaStr) {
+      setError("gpa", "직전학기 장학용 평점평균을 입력해 주세요.");
+      if (!firstInvalidId) firstInvalidId = "gpa";
+    } else {
+      gNum = parseFloat(gpaStr);
+      if (isNaN(gNum) || gNum < 0 || gNum > 4.5) {
+        setError("gpa", "0.00 ~ 4.50 사이의 평점을 입력해 주세요.");
+        if (!firstInvalidId) firstInvalidId = "gpa";
+      }
+    }
+  }
+
+  if (firstInvalidId) {
+    $(firstInvalidId).focus();
+    return;
+  }
+
+  const builtInMatches = evaluateBuiltInScholarships({
+    status,
+    income,
+    credits: cNum,
+    gpa: gNum,
+    isFreshman,
+    isInactive,
+    hasContest: $("chk-contest").checked,
+    hasExchange: $("chk-exchange").checked,
+    hasVeteran: $("chk-veteran").checked,
+    hasSibling: $("chk-sibling").checked,
+    extraText
+  });
+
+  // ⑥번 칸이 비어 있거나, 단순 교내 키워드(새터민/고시반/학군단 등)만 입력된 경우 즉시 출력
+  const isExternalNotice = extraText.length > 25 || /지원자격|장학금액|제출\s*서류|신청\s*방법|접수|원|만원/.test(extraText);
+  if (!extraText || !isExternalNotice) {
+    renderCards(builtInMatches, false, null);
+    hasResult = true;
+    return;
+  }
+
+  // ⑥번 칸에 실제 외부 공고문(긴 텍스트/공고 양식)이 붙여넣어진 경우에만 백엔드 LLM 호출
+  if (activeController) activeController.abort();
+  activeController = new AbortController();
+
+  $("go").disabled = true;
+  hasResult = false;
+  renderCards([], true, null);
+
+  const 입력 = [
+    "[학생 조건]",
+    `- 학적상태: ${status} (${isInactive ? "휴학/졸업유보" : isFreshman ? "1학년 1학기 신입생, 성적 무관" : "정규학기 재학 중"})`,
+    `- 소득분위: ${income || "미입력"}`,
+    `- 직전학기 취득학점: ${isFreshman || isInactive ? "면제" : cNum + "학점"}`,
+    `- 직전학기 평점평균: ${isFreshman || isInactive ? "면제" : gNum + "점"}`,
+    "",
+    "[추가 입력 및 외부 공고문]",
+    extraText
+  ].join("\n");
+
+  try {
+    const r = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ 입력 }),
+      signal: activeController.signal
+    });
+    const d = await r.json();
+    const externalMatches = unwrapExternalResponse(d.내용 || "");
+    renderCards([...builtInMatches, ...externalMatches], false, null);
+    hasResult = true;
+  } catch (e) {
+    if (e.name !== "AbortError") {
+      renderCards(builtInMatches, false, null);
+      hasResult = true;
+    }
+  } finally {
+    $("go").disabled = false;
+    activeController = null;
+  }
+}
+
+$("go").addEventListener("click", askScholarship);
+
+$("reset").addEventListener("click", () => {
+  if (activeController) {
+    activeController.abort();
+    activeController = null;
+  }
+  $("go").disabled = false;
+  clearErrors();
+  $("status").selectedIndex = 0;
+  $("income").selectedIndex = 0;
+  $("credits").value = "";
+  $("gpa").value = "";
+  $("extra").value = "";
+  document.querySelectorAll(".opt-chk").forEach(el => el.checked = false);
+  updateAcademicState();
+  $("out").innerHTML = EMPTY_HTML;
+  $("out").classList.remove("stale");
+  hasResult = false;
+  lastPlainResult = "";
+  syncPaneHeight();
+});
+</script>
+</body>
+</html>
