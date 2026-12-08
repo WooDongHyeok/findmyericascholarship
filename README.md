@@ -3,6 +3,7 @@
 한 사람을 위한 웹 서비스를 만들어 공개 주소로 띄우는 틀입니다.
 **설치할 것이 없습니다. 브라우저만 있으면 됩니다.**
 
+한양대 ERICA 교내 장학금 맞춤 판독기
 주소: https://findmyericascholarship.pages.dev/
 
 ---
