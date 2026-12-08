@@ -280,7 +280,7 @@
 <div class="wrap">
   <header>
     <h1 id="title">한양대 ERICA 교내 장학금 맞춤 판독기</h1>
-    <p class="desc" id="desc">왼쪽에서 4가지 필수 조건을 입력하시면, 오른쪽에서 12종의 ERICA 교내 장학금 중 지원 가능한 장학금과 신청 기간·서류를 바로 확인할 수 있습니다.</p>
+    <p class="desc" id="desc">①~④ 필수 조건과 ⑤~⑥ 추가 사항·질문·공고문을 입력하시면, 내장 12종 교내 장학금 맞춤 조회부터 중복 수혜 판정까지 오른쪽에서 즉시 확인할 수 있습니다.</p>
   </header>
 
   <div class="split-layout">
@@ -411,6 +411,7 @@ syncPaneHeight();
 
 fetch("/api/meta").then(r => r.json()).then(m => {
   if (m.제목) { $("title").textContent = m.제목; document.title = m.제목; }
+  if (m.설명) { $("desc").textContent = m.설명; }
   if (m.버튼) { $("go").textContent = m.버튼; }
 }).catch(() => {});
 
