@@ -32,7 +32,57 @@
 * **실시간 상태 동기화 및 결과 복사:** 조회 후 왼쪽 입력 조건을 수정하면 오른쪽 결과창에 재조회 안내 배지 표시, 원클릭 **[결과 복사]** 및 **[초기화]** 지원
 
 ---
+flowchart TD
+    %% 스타일 정의
+    classDef userStyle fill:#DCE6F7,stroke:#5B84D7,stroke-width:1.5px,color:#111
+    classDef uiStyle fill:#DAE8FC,stroke:#6C8EBF,stroke-width:1.5px,color:#111
+    classDef ruleStyle fill:#FFE6CC,stroke:#D79B00,stroke-width:1.5px,color:#111
+    classDef llmStyle fill:#D5E8D4,stroke:#82B366,stroke-width:1.5px,color:#111
+    classDef configStyle fill:#F8CECC,stroke:#B85450,stroke-width:1.5px,color:#111
 
+    Student((ERICA 학생)):::userStyle
+
+    subgraph UI["사용자 인터페이스 (UI)"]
+        direction LR
+        Form["자격 조건 입력 폼<br>[index.html]"]:::uiStyle
+        Result["결과 출력 패널<br>[index.html]"]:::uiStyle
+        SplitUI["분할 화면 프론트엔드<br>[index.html]"]:::uiStyle
+    end
+
+    subgraph RuleEngine["규칙 기반 판별 엔진"]
+        direction LR
+        TwelveRule["교내 12종 장학금 판별 엔진<br>[index.html]"]:::ruleStyle
+        Parser["출력 정제 및 모순 교정 파서<br>[index.html]"]:::ruleStyle
+    end
+
+    subgraph LLMService["LLM 서비스"]
+        AskAPI["질의 API 엔드포인트<br>[ask.js]"]:::llmStyle
+    end
+
+    WorkersAI["Workers AI 모델"]:::configStyle
+
+    subgraph Config["설정 관리"]
+        direction TB
+        MetaAPI["메타 API 엔드포인트<br>[meta.js]"]:::configStyle
+        LLMConfig["장학금 LLM 설정<br>[_config.js]"]:::configStyle
+    end
+
+    %% 연결 흐름
+    Student -->|"조건 제출"| Form
+    Form -->|"판별 실행"| TwelveRule
+    TwelveRule -->|"수혜 대상 반환"| Result
+    Parser -->|"정제된 결과 렌더링"| Result
+    SplitUI -->|"LLM 출력 정제"| Parser
+    SplitUI -->|"질의 요청 전송"| AskAPI
+    AskAPI -->|"답변 반환"| SplitUI
+    AskAPI -->|"모델 실행"| WorkersAI
+    WorkersAI -->|"응답 반환"| AskAPI
+    AskAPI -->|"프롬프트 구성 참조"| LLMConfig
+    MetaAPI -.->|"화면 표시 텍스트 조회"| SplitUI
+    LLMConfig -->|"화면 문구 가져오기"| MetaAPI
+
+---
+    
 ## 기술 스택 및 아키텍처
 
 * **Frontend:** HTML5, CSS3 (Responsive Split-Pane Grid Layout), Vanilla JavaScript (ES6+)
